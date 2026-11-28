@@ -106,9 +106,15 @@ not run in print/JSON mode, the MCP server, or the standalone CLI.
 - `replan-ticket`: Re-plan an implementation plan for a ticket from a specific step
 - `implement-ticket`: Implement a ticket step-by-step
 
+### Media skills
+
+- `download-video`: when the user shares a video/image post link (Reddit, YouTube, X, Streamtape, ...), download it and optionally extract frames so the agent can look at it. Runs `skills/download-video/scripts/download_video.py` (yt-dlp + gallery-dl) with `uv run`, which installs its Python dependencies automatically. Needs `uv` and `ffmpeg` on PATH; the skill tells the user how to install whichever is missing. Falls back to Firefox cookies when a site requires login.
+
 ## Requirements
 
 It assumes ripgrep(`rg`) and SQLite3(`sqlite3`) are available in the PATH.
+
+The `download-video` skill also needs [`uv`](https://docs.astral.sh/uv/) and `ffmpeg` in the PATH.
 
 ## Configuration
 
@@ -206,6 +212,16 @@ The same entry point also works as a terminal CLI:
 node cli/knowmore.mjs catalog
 node cli/knowmore.mjs index status
 node cli/knowmore.mjs index update --scope shared   # or project / all, --source <id>, --reindex
+```
+
+### Skills in Claude Code
+
+pi loads `skills/` through the package. For Claude Code, symlink each skill into `~/.claude/skills/`:
+
+```powershell
+Get-ChildItem .\skills -Directory | ForEach-Object {
+    New-Item -ItemType SymbolicLink -Path "$HOME\.claude\skills\$($_.Name)" -Target $_.FullName
+}
 ```
 
 ## Development loop
