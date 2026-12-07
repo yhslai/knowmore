@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kmdoc.Core/Kmdoc.Core.csproj" />
+    <Project Path="src/Kmdoc/Kmdoc.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kmdoc.Tests/Kmdoc.Tests.csproj" />
+  </Folder>
+</Solution>
