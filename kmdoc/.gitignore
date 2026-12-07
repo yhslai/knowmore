@@ -1,0 +1,4 @@
+bin/
+obj/
+# local config (paths, preferences); kmdoc.example.json is the template
+kmdoc.json

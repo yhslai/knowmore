@@ -1,0 +1,23 @@
+// Global Zed tasks for kmdoc: copy to %APPDATA%\Zed\tasks.json (or merge into it) and set the command path.
+[
+  {
+    "label": "kmdoc: look up",
+    "command": "<path-to-knowmore>/kmdoc/bin/kmdoc.exe",
+    "args": [
+      "guess",
+      "--file", "${ZED_FILE:}",
+      "--row", "${ZED_ROW:0}",
+      "--col", "${ZED_COLUMN:0}",
+      "--selection", "${ZED_SELECTED_TEXT:}"
+    ],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": true,
+    "reveal": "never",
+    "hide": "always",
+    "show_summary": false,
+    "show_command": false,
+    "save": "none",
+    // cmd starts in ~10 ms; the default (PowerShell + profile) takes ~700 ms.
+    "shell": { "program": "cmd" }
+  }
+]

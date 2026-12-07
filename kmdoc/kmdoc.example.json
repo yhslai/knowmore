@@ -1,0 +1,115 @@
+{
+  // Copy to kmdoc.json (kmdoc does this on first run) and edit; kmdoc.json is git-ignored.
+
+  // Global shortcut that opens the search box.
+  "hotkey": "Alt+F1",
+
+  // Start kmdoc at Windows login (HKCU\...\CurrentVersion\Run). The running daemon applies changes on save.
+  "autostart": true,
+
+  // ${SHARED_KB} comes from knowmore's SHARED_KNOWLEDGE_BASE; environment variables and "vars" work too.
+  "vars": {
+    // Houdini install used for its local help server (hhelp serve)
+    "HFS": "C:/Program Files/Side Effects Software/Houdini 22.0.xxx"
+  },
+
+  "sources": [
+    {
+      "id": "sdl3",
+      "type": "sdlwiki",
+      "root": "${SHARED_KB}/sdlwiki",
+      // Paths are relative to root. Only SDL3-era libraries; add "SDL2/**" here to opt into SDL2.
+      "include": ["SDL3/**", "SDL3_image/**", "SDL3_ttf/**", "SDL3_mixer/**", "SDL3_net/**"],
+      "exclude": [],
+      "tags": ["sdl", "c"],
+      "onlineUrl": "https://wiki.libsdl.org/{path}",
+      "open": "local"
+    },
+    {
+      // Houdini help sources (.txt wiki markup), rendered locally by Houdini's own help server (~600 MB):
+      // started hidden on the first Houdini page you open, stopped after idleMinutes without use and when
+      // kmdoc exits; reused (never stopped) if Houdini already runs one on the port. Ctrl+Enter = sidefx.com.
+      "id": "houdini",
+      "type": "houdini",
+      "root": "${SHARED_KB}/houdini_help",
+      "tags": ["hou"],
+      "onlineUrl": "https://www.sidefx.com/docs/houdini22.0/{path}.html",
+      "open": "local",
+      "localServer": {
+        "command": "${HFS}/bin/hhelp.exe",
+        "args": "serve -p 48626 --bgindex false",
+        "url": "http://127.0.0.1:48626/{path}.html",
+        "startOnLaunch": false,
+        "idleMinutes": 30
+      },
+      // Fine-grained filters. Every entry is also tagged with its kind (node, class, method, function,
+      // module, vexfn, expr, command, guide) and nodes with their context (sop, obj, dop, lop, top, cop, apex, ...).
+      // path = glob relative to root (any of), kind = any of, name = regex; all given conditions must hold.
+      "tagRules": [
+        { "path": ["nodes/**"], "kind": ["node"], "tags": ["hnode"] },
+        { "kind": ["class", "method", "function", "module"], "tags": ["hpy"] },
+        { "path": ["hom/**"], "tags": ["hpy"] },
+        { "path": ["nodes/apex/**", "nodes/*/apex--*", "character/kinefx/apex*"], "tags": ["apex"] },
+        { "path": ["hom/**"], "name": "apex", "tags": ["apex"] },
+        { "path": ["vex/**", "nodes/vop/**"], "tags": ["vex"] },
+        { "path": ["commands/**", "expressions/**"], "tags": ["hscript"] },
+        { "path": ["tops/**", "nodes/top/**"], "tags": ["pdg"] },
+        { "path": ["solaris/**", "nodes/lop/**"], "tags": ["solaris"] },
+        { "path": ["character/**"], "tags": ["kinefx"] },
+        { "kind": ["guide"], "tags": ["hguide"] }
+      ]
+    },
+    {
+      // .NET API from the SDK's IntelliSense XML (newest installed version), opened on learn.microsoft.com.
+      "id": "dotnet",
+      "type": "dotnet-xml",
+      "root": "${ProgramFiles}/dotnet/packs/Microsoft.NETCore.App.Ref",
+      "tags": ["dotnet", "cs"],
+      "onlineUrl": "https://learn.microsoft.com/dotnet/api/{uid}"
+    },
+    {
+      // Blender manual (Sphinx objects.inv): pages, glossary, and bpy.ops / bpy.types labels.
+      "id": "blender",
+      "type": "sphinx",
+      "root": "${SHARED_KB}/blender_manual_v450_en",
+      "tags": ["blender", "bl"],
+      "onlineUrl": "https://docs.blender.org/manual/en/4.5/{uri}",
+      "open": "local"
+    },
+    {
+      // Python standard library + language docs (online source: objects.inv is downloaded and cached weekly).
+      "id": "python",
+      "type": "sphinx",
+      "inventory": "https://docs.python.org/3.14/objects.inv",
+      "tags": ["py", "python"],
+      "onlineUrl": "https://docs.python.org/3.14/{uri}"
+    }
+  ],
+
+  // Extra filter names. Every tag (source tags, kinds such as fn/struct/enum, library folders
+  // such as sdl3_image) is already a filter; these add aliases that expand to one or more tags.
+  "filters": {
+    "img": "sdl3_image",
+    "ttf": "sdl3_ttf",
+    "mixer": "sdl3_mixer",
+    "net": "sdl3_net",
+    "rop": "out",
+    "houdini": "hou",
+    "hexpr": "hscript",
+    // C# with SDL bindings: either .NET or SDL docs
+    "cssdl": ["dotnet", "sdl"],
+    // Houdini Python scripts: Houdini's Python API or the Python standard library
+    "houpy": ["hpy", "py"]
+  },
+
+  // Guessing for the Zed task: the first matching rule's filters are pre-applied.
+  "guess": [
+    { "ext": [".c", ".h", ".cpp", ".hpp", ".cc"], "contains": "#include\\s*[<\"]SDL3", "filters": ["sdl"] },
+    { "ext": [".cs"], "contains": "\\bSDL3?\\b", "filters": ["cssdl"] },
+    { "ext": [".cs"], "filters": ["dotnet"] },
+    { "ext": [".py"], "contains": "^\\s*(import|from)\\s+hou\\b", "filters": ["houpy"] },
+    { "ext": [".py"], "contains": "^\\s*(import|from)\\s+bpy\\b", "filters": ["blender"] },
+    { "ext": [".py"], "filters": ["py"] },
+    { "ext": [".vfl", ".vex"], "filters": ["vex"] }
+  ]
+}
