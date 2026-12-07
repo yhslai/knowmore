@@ -84,14 +84,20 @@ public sealed class KmdocConfig
 
 	static readonly JsonDocumentOptions JsonOptions = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
+	/// <summary>The installed config: ~/.config/kmdoc/kmdoc.json (created by install.ps1).</summary>
+	public static readonly string UserConfigPath = System.IO.Path.Combine(
+		Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "kmdoc", "kmdoc.json");
+
 	/// <summary>
-	/// Finds the config: <c>KMDOC_CONFIG</c>, else <c>kmdoc.json</c> in the exe folder or any parent
-	/// (also checking a <c>kmdoc/</c> subfolder, so dev builds find the repo copy).
+	/// Finds the config: <c>KMDOC_CONFIG</c>, else <see cref="UserConfigPath"/> (installed), else
+	/// <c>kmdoc.json</c> in the exe folder or any parent, also checking a <c>kmdoc/</c> subfolder
+	/// (dev builds and tests run from the repo use the repo copy).
 	/// </summary>
 	public static string? Locate(string? startDir = null)
 	{
 		var env = Environment.GetEnvironmentVariable("KMDOC_CONFIG");
 		if (!string.IsNullOrEmpty(env)) return File.Exists(env) ? env : null;
+		if (File.Exists(UserConfigPath)) return UserConfigPath;
 		for (var dir = new DirectoryInfo(startDir ?? AppContext.BaseDirectory); dir != null; dir = dir.Parent)
 		{
 			foreach (var folder in new[] { dir.FullName, System.IO.Path.Combine(dir.FullName, "kmdoc") })

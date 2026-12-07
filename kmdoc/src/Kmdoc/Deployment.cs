@@ -21,6 +21,27 @@ internal static class Deployment
 	public static string OriginDir => Path.GetDirectoryName(OriginExe)!;
 	public static bool IsShadow => Path.GetFullPath(AppContext.BaseDirectory).StartsWith(Path.GetFullPath(RunRoot), StringComparison.OrdinalIgnoreCase);
 
+	/// <summary>Where install.ps1 puts the full app (exe + native UI libraries).</summary>
+	public static readonly string InstallDir = Path.Combine(
+		Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "kmdoc");
+
+	/// <summary>
+	/// The exe that can run the daemon. The copy on PATH (~/.local/bin/kmdoc.exe) has no UI libraries
+	/// next to it, so it hands daemon work to the installed app; a build folder runs itself.
+	/// </summary>
+	public static string AppExe
+	{
+		get
+		{
+			var self = Environment.ProcessPath!;
+			if (HasUiLibraries(Path.GetDirectoryName(self)!)) return self;
+			var installed = Path.Combine(InstallDir, Path.GetFileName(self));
+			return File.Exists(installed) ? installed : self;
+		}
+	}
+
+	static bool HasUiLibraries(string dir) => File.Exists(Path.Combine(dir, "libSkiaSharp.dll"));
+
 	/// <summary>Reads <c>--origin</c> (set when running from a shadow copy).</summary>
 	public static void Init(string[] args)
 	{

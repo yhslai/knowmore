@@ -76,7 +76,7 @@ internal static class Program
 		if (Ipc.TrySend(request, 150)) return 0;
 
 		// No daemon yet: start one and retry while it boots.
-		if (!Win32.StartDetached(Environment.ProcessPath!, "daemon")) return 1;
+		if (!Win32.StartDetached(Deployment.AppExe, "daemon")) return 1;
 		var sw = Stopwatch.StartNew();
 		while (sw.ElapsedMilliseconds < 8000)
 		{
@@ -88,6 +88,10 @@ internal static class Program
 
 	static int RunDaemon(string[] args)
 	{
+		// The PATH copy can't show UI; let the installed app be the daemon.
+		if (!string.Equals(Deployment.AppExe, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase))
+			return Win32.StartDetached(Deployment.AppExe, string.Join(' ', args.Select(a => a.Contains(' ') ? $"\"{a}\"" : a))) ? 0 : 1;
+
 		Deployment.Init(args);
 		Log.Write($"daemon process: {Environment.ProcessPath} {string.Join(' ', args)}");
 		Deployment.WaitForPrevious(args);

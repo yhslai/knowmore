@@ -1,8 +1,8 @@
-// Global Zed tasks for kmdoc: copy to %APPDATA%\Zed\tasks.json (or merge into it) and set the command path.
+// Global Zed tasks for kmdoc: copy to %APPDATA%\Zed\tasks.json (or merge into it). Needs install.ps1 (kmdoc on PATH).
 [
   {
     "label": "kmdoc: look up",
-    "command": "<path-to-knowmore>/kmdoc/bin/kmdoc.exe",
+    "command": "kmdoc",
     "args": [
       "guess",
       "--file", "${ZED_FILE:}",

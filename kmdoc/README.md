@@ -4,20 +4,70 @@ Instant fuzzy doc lookup: press a shortcut, type `SDL_Ev`, hit Enter.
 
 - **Daemon** (`kmdoc.exe`): tray icon + global hotkey + a pre-built hidden search window + in-memory index.
 - **Client** (`kmdoc.exe show|guess|…`): same Native AOT exe; sends one message over a named pipe and exits (~15 ms).
-- Config: `kmdoc.json` (sources, filters, guess rules, hotkey; git-ignored, created from [`kmdoc.example.json`](kmdoc.example.json) on first run). `${SHARED_KB}` comes from knowmore's `SHARED_KNOWLEDGE_BASE`.
+- Config: `~/.config/kmdoc/kmdoc.json` (sources, filters, guess rules, hotkey), created from [`kmdoc.example.json`](kmdoc.example.json) by the installer, which fills in `SHARED_KB` (knowmore's `SHARED_KNOWLEDGE_BASE`) and `HFS` (newest Houdini). Never overwritten; kmdoc reloads it on save.
 
-## Build
+## Install
+
+In PowerShell 7 with the .NET 11 SDK (plus the C++ build tools Native AOT needs):
 
 ```powershell
-dotnet test                                              # matcher / filter / guesser / config / real-SDL tests
-dotnet publish src/Kmdoc -c Release -r win-x64 -o bin   # -> kmdoc/bin/kmdoc.exe; a running daemon picks it up
+./install.ps1              # build + install (or update); starts kmdoc if it isn't running
+./install.ps1 -Uninstall   # remove app, PATH command and login entry (config is kept)
 ```
 
-The daemon never runs from `bin\`: it copies `bin\` to `%LOCALAPPDATA%\kmdoc\run\<stamp>\` and relaunches from there, so publishing is never blocked. It watches `bin\kmdoc.exe` and, when a new build lands, starts it (`daemon --after <pid>`, which waits for the old one to exit) and quits. `kmdoc daemon --in-place` skips the copy (e.g. for debugging).
+The `kmdoc` on PATH only talks to the daemon; when the daemon has to start, it launches the installed app. If the PATH copy is busy (an editor task running it) during an update, the installer renames it aside instead of failing.
+
+## Where things are
+
+**Installed** (by `install.ps1`; `-Uninstall` removes all but the config):
+
+| What | Where | Notes |
+|---|---|---|
+| App | `%LOCALAPPDATA%\Programs\kmdoc\` | `kmdoc.exe` + `libSkiaSharp.dll`, `libHarfBuzzSharp.dll`, `av_libglesv2.dll` (UI). Replaced on each install. |
+| `kmdoc` command | `~/.local/bin/kmdoc.exe` | Same exe, on PATH; client commands only. Busy old copies are left as `.kmdoc.exe.*.old` and cleaned up next install. |
+| Config | `~/.config/kmdoc/kmdoc.json` | Hotkey, autostart, vars, sources, filters, guess rules. Created once from [`kmdoc.example.json`](kmdoc.example.json); edit freely, kmdoc reloads on save (tray → *Edit config*). `KMDOC_CONFIG` overrides the path. |
+| Login entry | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` → value `kmdoc` | Kept in sync with `"autostart"`. |
+
+**Created while running** (`%LOCALAPPDATA%\kmdoc\`, safe to delete when kmdoc isn't running):
+
+| What | Where | Notes |
+|---|---|---|
+| Log | `kmdoc.log` | Startup, index stats, requests, focus/help-server events. Reset at 1 MB. Tray → *Open log*. |
+| Running copy | `run\<build stamp>\` | The daemon runs from here so the app folder stays replaceable; older copies are removed on start. |
+| Download cache | `cache\<source id>.objects.inv` | Online inventories (Python docs), refreshed weekly, used offline. |
+
+**Elsewhere:**
+
+| What | Where | Notes |
+|---|---|---|
+| Zed task | `%APPDATA%\Zed\tasks.json` | From [`zed/tasks.example.json`](zed/tasks.example.json); runs `kmdoc guess` via PATH. |
+| Zed key binding | `%APPDATA%\Zed\keymap.json` | `f1` → `task::Spawn` "kmdoc: look up" (see [Zed](#zed)). |
+| Doc sources | wherever `kmdoc.json` points (`root`) | Read-only; nothing is written next to the docs. |
+| Houdini help server | `${HFS}\bin\hhelp.exe` | Started on demand, port 48626, stopped after `idleMinutes`. |
+
+**In this repo** (`kmdoc/`):
+
+| Path | What |
+|---|---|
+| `install.ps1` | Build + install / update / uninstall |
+| `kmdoc.example.json` | Config template (the real config is never in the repo) |
+| `src/Kmdoc.Core/` | Matcher, query/filter parsing, index, config, sources (`Sources/`), editor guesser |
+| `src/Kmdoc/` | The exe: daemon (tray, hotkey, window, help servers, self-update) and client commands |
+| `tests/Kmdoc.Tests/` | Unit tests + real-docs tests (skip sources missing on the machine) |
+| `zed/tasks.example.json` | Zed task template |
+
+## Develop
+
+```powershell
+dotnet test       # matcher / filters / guesser / config / real-docs tests (real-doc tests skip sources that aren't on the machine)
+./install.ps1     # try the change: the running daemon restarts into the new build within ~2 s
+```
+
+The daemon never runs from the install folder: it copies it to `%LOCALAPPDATA%\kmdoc\run\<stamp>\` and relaunches from there, so installing is never blocked. It watches the installed `kmdoc.exe`; when a different build lands, it starts it (`daemon --after <pid>`, which waits for the old one to exit) and quits. Re-installing an unchanged build doesn't restart anything. `kmdoc daemon --in-place` skips the copy (debugging). `kmdoc bench [queries…]` prints per-keystroke search timings.
 
 ## Autostart
 
-`"autostart": true` in `kmdoc.json` (or the tray's "Start at login", or `kmdoc autostart on|off`) adds `"…\bin\kmdoc.exe" daemon` to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, which Explorer runs at login. The daemon watches `kmdoc.json` and re-applies hotkey, sources and autostart on save. `kmdoc autostart` shows the state, including when it's disabled in Task Manager → Startup apps (that toggle wins).
+`"autostart": true` in `kmdoc.json` (or the tray's "Start at login", or `kmdoc autostart on|off`) adds `"…\Programs\kmdoc\kmdoc.exe" daemon` to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, which Explorer runs at login. The daemon watches `kmdoc.json` and re-applies hotkey, sources and autostart on save. `kmdoc autostart` shows the state, including when it's disabled in Task Manager → Startup apps (that toggle wins).
 
 ## Use
 
@@ -48,11 +98,11 @@ Fine-grained filters come from per-source `tagRules` (path glob relative to the 
 
 Lookup speed (92k entries, AOT build, `kmdoc bench`): median 1.2 ms per keystroke, p95 6 ms, worst ~9 ms on 2–3 letter queries. Techniques: per-entry character-set bitmask rejection, incremental narrowing when the query grows, cached filter scopes over tag bitsets, histogram top-K (no full sort), pooled buffers and low-latency GC (no collections while typing).
 
-CLI: `kmdoc search QUERY` (one-off, no daemon), `kmdoc bench [queries…]` (per-keystroke timings), `kmdoc show [text]`, `kmdoc reload`, `kmdoc quit`. Log: `%LOCALAPPDATA%\kmdoc\kmdoc.log`.
+CLI: `kmdoc search QUERY` (one-off, no daemon), `kmdoc show [text]`, `kmdoc reload`, `kmdoc quit`. Log: `%LOCALAPPDATA%\kmdoc\kmdoc.log`.
 
 ## Zed
 
-[`zed/tasks.example.json`](zed/tasks.example.json) is a global task (copy it to `%APPDATA%\Zed\tasks.json` and set the command path to your `kmdoc\bin\kmdoc.exe`) that runs `kmdoc guess` with the cursor position; the daemon reads the file, takes the (dotted) identifier under the cursor and applies the first matching `guess` rule's filters. Bind it in `keymap.json`:
+[`zed/tasks.example.json`](zed/tasks.example.json) is a global task (copy it to `%APPDATA%\Zed\tasks.json`; it runs `kmdoc` from PATH through `cmd`, ~40 ms per lookup) that runs `kmdoc guess` with the cursor position; the daemon reads the file, takes the (dotted) identifier under the cursor and applies the first matching `guess` rule's filters. Bind it in `keymap.json`:
 
 ```json
 { "context": "Editor", "bindings": { "f1": ["task::Spawn", { "task_name": "kmdoc: look up" }] } }

@@ -1,5 +1,5 @@
 {
-  // Copy to kmdoc.json (kmdoc does this on first run) and edit; kmdoc.json is git-ignored.
+  // Template: install.ps1 creates ~/.config/kmdoc/kmdoc.json from it (filling in SHARED_KB and HFS).
 
   // Global shortcut that opens the search box.
   "hotkey": "Alt+F1",
@@ -7,7 +7,8 @@
   // Start kmdoc at Windows login (HKCU\...\CurrentVersion\Run). The running daemon applies changes on save.
   "autostart": true,
 
-  // ${SHARED_KB} comes from knowmore's SHARED_KNOWLEDGE_BASE; environment variables and "vars" work too.
+  // ${NAME} = an entry in "vars" or an environment variable. ${SHARED_KB} falls back to knowmore's
+  // SHARED_KNOWLEDGE_BASE when the config sits inside the knowmore repo.
   "vars": {
     // Houdini install used for its local help server (hhelp serve)
     "HFS": "C:/Program Files/Side Effects Software/Houdini 22.0.xxx"
