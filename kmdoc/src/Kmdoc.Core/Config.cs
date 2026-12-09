@@ -18,6 +18,8 @@ public sealed class SourceConfig
 	public bool Enabled { get; init; } = true;
 	/// <summary>Sphinx: URL or path of objects.inv when it isn't at <c>root/objects.inv</c> (URLs are cached).</summary>
 	public string? Inventory { get; init; }
+	/// <summary>Markdown: deepest heading level that becomes an entry (1 = page titles only).</summary>
+	public int HeadingLevel { get; init; } = 3;
 	/// <summary>A local HTTP server that renders this source's pages (e.g. Houdini's <c>hhelp serve</c>).</summary>
 	public LocalServerConfig? LocalServer { get; init; }
 	/// <summary>Extra tags for entries matching path / kind / name conditions (the basis of fine-grained filters).</summary>
@@ -143,6 +145,7 @@ public sealed class KmdocConfig
 					Open = Str(s, "open") ?? "local",
 					Enabled = !s.TryGetProperty("enabled", out var en) || en.GetBoolean(),
 					Inventory = Str(s, "inventory") is { } inv ? Expand(inv) : null,
+					HeadingLevel = s.TryGetProperty("headingLevel", out var hl) && hl.TryGetInt32(out var level) ? level : 3,
 					LocalServer = s.TryGetProperty("localServer", out var ls) && ls.ValueKind == JsonValueKind.Object
 						? new LocalServerConfig
 						{

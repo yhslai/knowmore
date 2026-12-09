@@ -113,6 +113,20 @@ public class RealDocsTests(ITestOutputHelper output)
 	}
 
 	[Fact]
+	public void Slang()
+	{
+		if (IndexWith("slang-core") is not { } idx) return;
+		var loc = idx.Search("slang vk::location", 1)[0].Entry; // what F1 on [[vk::location(0)]] sends
+		Assert.Equal("vk::location", loc.Name);
+		Assert.Equal("attribute", loc.Kind);
+		Assert.Equal("https://docs.shader-slang.org/en/latest/external/core-module-reference/attributes/vk_location.html", loc.Url);
+		Assert.Equal("ConstantBuffer", First(idx, "slang ConstantBuffer").Split('<')[0]);
+		if (IndexWith("slang-guide") is null) return;
+		var section = idx.Search("sguide Shader Parameter Bindings", 1)[0].Entry;
+		Assert.EndsWith("user-guide/09-targets.html#shader-parameter-bindings", section.Url);
+	}
+
+	[Fact]
 	public void TypingIsFast()
 	{
 		if (Built.Value is not { } b) return;

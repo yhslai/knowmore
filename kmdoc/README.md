@@ -91,6 +91,7 @@ Every tag is a filter, and filters combine with AND. `filters` in `kmdoc.json` a
 | .NET (`dotnet-xml`, SDK IntelliSense XML) | `dotnet`, `cs`; kinds `type` `method` `property` `field` `event` `ctor` `operator` | learn.microsoft.com |
 | Blender 4.5 manual (`sphinx`, local `objects.inv`) | `blender`, `bl`; kinds `page` `op` `prop` `term` `section` | local HTML |
 | Python 3.14 (`sphinx`, online `objects.inv`, cached weekly) | `py`, `python`; kinds `module` `class` `function` `method` `attribute` `exception` … | docs.python.org |
+| Slang core-module reference + user guide (`markdown`, local clones of `shader-slang/stdlib-reference` and `shader-slang/slang` `docs/`) | `slang`, `sguide` (user guide); kinds `attribute` `struct` `typealias` `interface` `enum` `extension` `property` `decl` (reference), `page` `section` (guide) | docs.shader-slang.org |
 
 Combined aliases used by Zed guessing: `houpy` (= `hpy` or `py`), `cssdl` (= `dotnet` or `sdl`).
 

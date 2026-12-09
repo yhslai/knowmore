@@ -84,6 +84,28 @@
       "inventory": "https://docs.python.org/3.14/objects.inv",
       "tags": ["py", "python"],
       "onlineUrl": "https://docs.python.org/3.14/{uri}"
+    },
+    {
+      // Slang core-module reference (Markdown, one page per declaration: types, functions, attributes such as
+      // vk::location). Pages are opened on docs.shader-slang.org, since the local files are unrendered Markdown.
+      "id": "slang-core",
+      "type": "markdown",
+      "root": "${SHARED_KB}/slang_core_reference",
+      "include": ["attributes/**", "global-decls/**", "interfaces/**", "types/**"],
+      "headingLevel": 1,
+      "tags": ["slang"],
+      "onlineUrl": "https://docs.shader-slang.org/en/latest/external/core-module-reference/{path}.html",
+      "open": "online"
+    },
+    {
+      // Slang user guide: page titles and their sections (down to ###).
+      "id": "slang-guide",
+      "type": "markdown",
+      "root": "${SHARED_KB}/slang/docs",
+      "include": ["user-guide/**"],
+      "tags": ["slang", "sguide"],
+      "onlineUrl": "https://docs.shader-slang.org/en/latest/external/slang/docs/{path}.html",
+      "open": "online"
     }
   ],
 
@@ -111,6 +133,7 @@
     { "ext": [".py"], "contains": "^\\s*(import|from)\\s+hou\\b", "filters": ["houpy"] },
     { "ext": [".py"], "contains": "^\\s*(import|from)\\s+bpy\\b", "filters": ["blender"] },
     { "ext": [".py"], "filters": ["py"] },
-    { "ext": [".vfl", ".vex"], "filters": ["vex"] }
+    { "ext": [".vfl", ".vex"], "filters": ["vex"] },
+    { "ext": [".slang"], "filters": ["slang"] }
   ]
 }

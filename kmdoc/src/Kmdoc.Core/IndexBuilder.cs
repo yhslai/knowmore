@@ -7,7 +7,7 @@ public sealed record SourceReport(string SourceId, int Entries, TimeSpan Elapsed
 
 public static class IndexBuilder
 {
-	static readonly IDocSource[] Known = [new SdlWikiSource(), new HoudiniHelpSource(), new DotnetXmlSource(), new SphinxInventorySource()];
+	static readonly IDocSource[] Known = [new SdlWikiSource(), new HoudiniHelpSource(), new DotnetXmlSource(), new SphinxInventorySource(), new MarkdownSource()];
 
 	public static IDocSource? Find(string type) => Known.FirstOrDefault(s => s.Type.Equals(type, StringComparison.OrdinalIgnoreCase));
 
